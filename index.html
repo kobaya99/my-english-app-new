@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My English">
+<title>My English App</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p50:#EEEDFE;--p200:#AFA9EC;--p600:#534AB7;--p800:#3C3489;--p900:#26215C;
+  --t50:#E1F5EE;--t600:#0F6E56;--t900:#04342C;
+  --c50:#FAECE7;--c600:#993C1D;--c900:#4A1B0C;
+  --a50:#FAEEDA;--a200:#FAC775;--a400:#EF9F27;--a900:#412402;
+  --k50:#FBEAF0;--k200:#ED93B1;--k800:#72243E;--k900:#4B1528;
+  --g50:#F8F7F4;--g100:#EEECE6;--g200:#D3D1C7;--g600:#5F5E5A;
+  --bg:#F8F7F4;--card:#fff;--text:#1a1a18;--muted:#5F5E5A;--border:rgba(0,0,0,0.1);
+  --acc:#3C3489;--acc-l:#EEEDFE;
+  --r:16px;--rs:10px;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--sb) + 70px);}
+
+.hdr{background:var(--acc);color:#fff;padding:16px 20px 13px;padding-top:calc(var(--st) + 16px);display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
+.hdr-icon{font-size:21px;}
+.hdr-title{font-family:'DM Serif Display',serif;font-size:19px;}
+.hdr-sub{font-size:11px;opacity:.75;margin-top:1px;}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;border-top:.5px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--sb);}
+.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 2px 7px;border:none;background:transparent;cursor:pointer;color:var(--muted);font-family:'Noto Sans JP',sans-serif;gap:2px;}
+.nb.active{color:var(--acc);}
+.ni{font-size:18px;}
+.nl{font-size:9px;font-weight:500;}
+
+.wbar{padding:12px 16px 0;background:var(--bg);}
+.wlbl{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px;}
+.wscroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.wscroll::-webkit-scrollbar{display:none;}
+.wchip{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;font-family:'Noto Sans JP',sans-serif;-webkit-appearance:none;}
+.wchip.active{background:var(--acc);color:#fff;border-color:var(--acc);}
+.wchip:active{transform:scale(.96);}
+
+.panel{display:none;padding:13px 16px;}
+.panel.active{display:block;}
+
+.card{background:var(--card);border-radius:var(--r);padding:15px;margin-bottom:11px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.lbl{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px;}
+.big{font-size:17px;font-weight:500;line-height:1.65;color:var(--text);margin-bottom:10px;}
+.sub{font-size:13px;color:var(--muted);line-height:1.75;}
+.stitle{font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px;}
+
+.prog-wrap{background:var(--g100);border-radius:4px;height:5px;margin-bottom:5px;overflow:hidden;}
+.prog{background:var(--acc);height:5px;border-radius:4px;transition:width .4s ease;}
+.ctr{font-size:11px;color:var(--muted);text-align:right;margin-bottom:9px;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:11px 15px;border-radius:var(--rs);border:1.5px solid var(--border);background:#fff;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;font-family:'Noto Sans JP',sans-serif;-webkit-appearance:none;}
+.btn:active{opacity:.75;transform:scale(.97);}
+.btn-p{background:var(--acc);color:#fff;border-color:var(--acc);}
+.btn-ok{background:var(--t600);color:var(--t50);border-color:var(--t600);}
+.btn-ng{background:var(--c600);color:var(--c50);border-color:var(--c600);}
+.btn-am{background:var(--a400);color:var(--a900);border-color:var(--a400);}
+.btn-sk{background:var(--g100);color:var(--g600);border-color:var(--g200);}
+.brow{display:flex;gap:8px;flex-wrap:wrap;}
+.bfull{width:100%;margin-top:8px;}
+
+textarea{width:100%;border:1.5px solid var(--border);border-radius:var(--rs);padding:11px;font-family:'Noto Sans JP',sans-serif;font-size:15px;background:var(--g50);color:var(--text);min-height:82px;resize:none;outline:none;line-height:1.6;-webkit-appearance:none;}
+textarea:focus{border-color:var(--acc);background:#fff;}
+
+.ans-box{background:var(--acc-l);border-radius:var(--rs);padding:13px;margin-top:10px;display:none;border-left:3px solid var(--acc);}
+.ans-box.show{display:block;}
+.ans-en{font-size:15px;font-weight:500;color:var(--p900);line-height:1.65;margin-bottom:7px;}
+.ans-pt{font-size:12px;color:var(--p800);line-height:1.65;}
+.chk-ok,.chk-ng{padding:10px;border-radius:var(--rs);font-size:13px;line-height:1.5;margin-top:7px;display:none;}
+.chk-ok{background:var(--t50);color:var(--t900);}
+.chk-ng{background:var(--c50);color:var(--c900);}
+.rbanner{background:var(--a50);border:1.5px solid var(--a200);border-radius:var(--rs);padding:9px 12px;margin-bottom:9px;font-size:12px;color:var(--a900);display:none;align-items:center;gap:7px;}
+.rbanner.show{display:flex;}
+.rtag{display:inline-block;background:var(--a50);color:var(--a900);border-radius:7px;padding:2px 7px;font-size:11px;font-weight:700;margin-bottom:6px;}
+.ach-wrap{margin-top:9px;padding-top:9px;border-top:.5px solid var(--border);}
+.ach-lbl{font-size:11px;color:var(--muted);margin-bottom:7px;text-align:center;}
+
+/* 添削ボックス（答え合わせ時に表示） */
+.corr-inline{display:none;margin-top:12px;}
+.corr-inline.show{display:block;}
+.corr-tabs{display:flex;gap:6px;margin-bottom:10px;}
+.ctab{padding:5px 12px;border-radius:14px;border:1.5px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;font-family:'Noto Sans JP',sans-serif;-webkit-appearance:none;}
+.ctab.active{background:var(--k800);color:var(--k50);border-color:var(--k800);}
+.csec{display:none;}
+.csec.active{display:block;}
+.citem{background:#fff;border-radius:var(--rs);padding:13px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.05);border-left:3px solid var(--k200);}
+.citem.voc{border-left-color:var(--p200);}
+.cnum{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--k800);margin-bottom:5px;}
+.cnum.voc{color:var(--p600);}
+.cafter{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;font-family:'DM Serif Display',serif;}
+.cbwrap{display:flex;align-items:center;gap:5px;margin-bottom:7px;}
+.cblbl{font-size:10px;font-weight:700;color:var(--muted);background:var(--g100);padding:2px 6px;border-radius:4px;white-space:nowrap;}
+.cbarr{font-size:12px;color:var(--g200);}
+.cbefore{font-size:12px;color:var(--muted);text-decoration:line-through;}
+.cexpl{font-size:12px;color:var(--text);line-height:1.75;}
+.cexpl em{font-style:normal;color:var(--k800);font-weight:700;}
+.ccomment{font-size:12px;color:var(--g600);line-height:1.75;margin-top:8px;padding:8px 10px;background:var(--g100);border-radius:7px;}
+.cexpl .ve{color:var(--p600);}
+
+/* Flip card */
+.flip-wrap{perspective:1200px;height:200px;margin-bottom:13px;cursor:pointer;}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d;}
+.flip-wrap.flipped .flip-inner{transform:rotateY(180deg);}
+.flip-f,.flip-b{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.flip-f{background:#fff;}
+.flip-b{transform:rotateY(180deg);background:var(--acc);color:#fff;}
+.vw{font-family:'DM Serif Display',serif;font-size:28px;color:var(--text);margin-bottom:5px;}
+.vjp{font-size:13px;color:var(--muted);}
+.vjp-big{font-size:22px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:8px;text-align:center;}
+.vtap{font-size:11px;color:var(--g200);margin-top:8px;}
+.vbw{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;margin-bottom:6px;}
+.vbc{font-size:12px;color:rgba(255,255,255,.88);line-height:1.7;white-space:pre-line;}
+
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.sc{background:#fff;border-radius:var(--rs);padding:10px 7px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.sn{font-size:22px;font-weight:700;color:var(--acc);}
+.sl{font-size:10px;color:var(--muted);margin-top:2px;}
+
+.phen{font-family:'DM Serif Display',serif;font-size:20px;color:var(--acc);line-height:1.4;margin-bottom:6px;}
+
+/* 添削タブ単体 */
+.corr-speech{font-size:13px;line-height:1.95;color:var(--text);background:var(--g50);border-radius:var(--rs);padding:12px;margin-bottom:13px;white-space:pre-wrap;}
+.ltabs{display:flex;gap:6px;margin-bottom:11px;}
+.ltab{padding:6px 13px;border-radius:16px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;font-family:'Noto Sans JP',sans-serif;-webkit-appearance:none;}
+.ltab.active{background:var(--k800);color:var(--k50);border-color:var(--k800);}
+.lsec{display:none;}
+.lsec.active{display:block;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-icon">📖</div>
+  <div>
+    <div class="hdr-title">My English</div>
+    <div class="hdr-sub" id="hsub">Week 9 — AGEL English</div>
+  </div>
+</div>
+
+<div class="wbar">
+  <div class="wlbl">Week を選ぶ</div>
+  <div class="wscroll" id="wchips"></div>
+</div>
+
+<!-- ① 瞬間英作文 -->
+<div id="panel-instant" class="panel active">
+  <div class="rbanner" id="rban" onclick="toggleRqList()" style="cursor:pointer">🔁 <span id="rcnt"></span>問 復習キューあり　<span style="font-size:11px;opacity:.7">▼ タップして確認</span></div>
+  <div id="rqlist" style="display:none;background:var(--a50);border:1px solid var(--a200);border-radius:var(--rs);padding:10px 12px;margin-bottom:9px;">
+    <div style="font-size:11px;font-weight:700;color:var(--a900);margin-bottom:7px;">復習リスト</div>
+    <div id="rqitems"></div>
+  </div>
+  <div class="prog-wrap"><div class="prog" id="ibar"></div></div>
+  <div class="ctr" id="ictr"></div>
+  <div class="card">
+    <div id="irtag" class="rtag" style="display:none">🔁 復習中</div>
+    <div class="lbl">日本語 → 英語に変換しよう</div>
+    <div class="big" id="ijp"></div>
+    <textarea id="ians" placeholder="英語で書いてみよう..."></textarea>
+    <div class="chk-ok" id="iok">✅ よくできました！キーワードが合っています。</div>
+    <div class="chk-ng" id="ing">💡 もう少し！模範回答を確認してみよう。</div>
+    <div class="brow" style="margin-top:10px">
+      <button class="btn btn-p" onclick="checkI()" style="flex:1">答え合わせ</button>
+      <button class="btn" onclick="showModel()">模範回答</button>
+      <div class="brow" style="margin-top:0;gap:6px;flex:0 0 auto">
+        <button class="btn btn-sk" onclick="prevI()" style="padding:11px 10px">← 前へ</button>
+        <button class="btn btn-sk" onclick="skipI()" style="padding:11px 10px">スキップ</button>
+      </div>
+    </div>
+    <div id="iach" style="display:none" class="ach-wrap">
+      <div class="ach-lbl">この問題をどうしますか？</div>
+      <div class="brow">
+        <button class="btn btn-am" onclick="addReview()" style="flex:1">🔁 後で復習</button>
+        <button class="btn btn-ok" onclick="nextI()" style="flex:1">✓ 次へ進む</button>
+      </div>
+    </div>
+  </div>
+  <div class="ans-box" id="imodel">
+    <div class="ans-en" id="imodel-en"></div>
+    <div class="lbl" style="margin-top:6px">💡 ポイント</div>
+    <div class="ans-pt" id="imodel-pt"></div>
+  </div>
+  <!-- 添削インライン -->
+  <div class="corr-inline" id="icorr">
+    <div class="card" style="padding:12px 13px;background:var(--k50);border:none;">
+      <div class="stitle" style="color:var(--k800);margin-bottom:4px;font-size:13px">✍️ このWeekの添削ポイント</div>
+      <div class="corr-tabs" id="ictabs"></div>
+      <div id="icsec-grammar" class="csec active"><div id="icgrammar"></div></div>
+      <div id="icsec-vocab" class="csec"><div id="icvocab"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ② 単語カード -->
+<div id="panel-vocab" class="panel">
+  <div class="sgrid">
+    <div class="sc"><div class="sn" id="vknow">0</div><div class="sl">知ってた</div></div>
+    <div class="sc"><div class="sn" id="vunk">0</div><div class="sl">要復習</div></div>
+    <div class="sc"><div class="sn" id="vrem">0</div><div class="sl">残り</div></div>
+  </div>
+  <div class="flip-wrap" id="fcard" onclick="flipCard()">
+    <div class="flip-inner">
+      <div class="flip-f">
+        <div class="vjp-big" id="vjp"></div>
+        <div class="vtap">タップしてめくる 🔄</div>
+      </div>
+      <div class="flip-b">
+        <div class="vbw" id="vbw"></div>
+        <div class="vbc" id="vbc"></div>
+      </div>
+    </div>
+  </div>
+  <div class="brow" style="justify-content:center;gap:10px">
+    <button class="btn btn-ng" onclick="vdo('unk')" style="flex:1;padding:12px">✗ 要復習</button>
+    <button class="btn btn-sk" onclick="vdo('skip')" style="flex:1;padding:12px">→ スキップ</button>
+    <button class="btn btn-ok" onclick="vdo('know')" style="flex:1;padding:12px">✓ 知ってた</button>
+  </div>
+</div>
+
+<!-- ③ フレーズ -->
+<div id="panel-phrases" class="panel">
+  <div class="ctr" id="phctr"></div>
+  <div class="card">
+    <div class="lbl">スピーチから抜き出したフレーズ</div>
+    <div class="phen" id="phen"></div>
+    <div class="sub" id="phjp"></div>
+  </div>
+  <div class="card">
+    <div class="stitle">🗝 使い方のポイント</div>
+    <div class="sub" id="phuse"></div>
+  </div>
+  <button class="btn btn-p bfull" onclick="nextPh()">次のフレーズ →</button>
+</div>
+
+<!-- ④ 添削レッスン -->
+<div id="panel-correction" class="panel">
+  <div class="card" style="padding:12px 13px;margin-bottom:10px;background:var(--k50);border:none;">
+    <div class="stitle" style="color:var(--k800);margin-bottom:3px">✍️ 添削レッスン</div>
+    <div style="font-size:12px;color:var(--k800);line-height:1.6">先生からもらった添削ポイントを確認しよう！</div>
+  </div>
+  <div class="card">
+    <div class="lbl" id="cslbl">スピーチ全文</div>
+    <div class="corr-speech" id="cspeech"></div>
+  </div>
+  <div class="ltabs" id="ltabs"></div>
+  <div id="lsec-grammar" class="lsec active"><div class="lbl" style="margin-bottom:9px">💫 文法・表現ポイント</div><div id="lgrammar"></div></div>
+  <div id="lsec-vocab" class="lsec"><div class="lbl" style="margin-bottom:9px">🔄 言い換えポイント</div><div id="lvocab"></div></div>
+</div>
+
+<nav class="bnav">
+  <button class="nb active" id="nav-instant" onclick="sw('instant')"><span class="ni">⚡</span><span class="nl">英作文</span></button>
+  <button class="nb" id="nav-vocab" onclick="sw('vocab')"><span class="ni">📇</span><span class="nl">単語</span></button>
+  <button class="nb" id="nav-phrases" onclick="sw('phrases')"><span class="ni">💬</span><span class="nl">フレーズ</span></button>
+  <button class="nb" id="nav-correction" onclick="sw('correction')"><span class="ni">✍️</span><span class="nl">添削</span></button>
+</nav>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const WEEKS = {
+
+"Week 2":{
+speech:"I love taking on challenges. I just want to try anything that catches my interest. Basically, if I'm curious about something, I just give it a shot. Instead of focusing on why I can't do it, I look for ways to make it work. That's why I'm here right now. Whenever I have a new goal, I love the process of figuring out how to achieve it. Reaching that goal gives me a huge boost of happiness. This is just the way I am.",
+instant:[
+{jp:"私は挑戦することが大好きです。",en:"I love taking on challenges.",pt:"「take on challenges」=挑戦に立ち向かう。「like challenges」より能動的な臨場感が出る。",corrV:[1]},
+{jp:"興味があることなら何でも試してみたいです。",en:"I just want to try anything that catches my interest.",pt:"「catches my interest」=興味を引く。自然な口語表現。「just」で「とにかく」のニュアンスが加わる。"},
+{jp:"基本的に、何かに興味があれば、とにかくやってみます。",en:"Basically, if I'm curious about something, I just give it a shot.",pt:"「give it a shot」=とりあえずやってみる。口語でよく使うフレーズ。"},
+{jp:"できない理由に集中するのではなく、うまくいく方法を探します。",en:"Instead of focusing on why I can't do it, I look for ways to make it work.",pt:"「make it work」=なんとかうまくいくようにする。とてもポジティブな表現。",corrV:[2]},
+{jp:"だからこそ、私は今ここにいます。",en:"That's why I'm here right now.",pt:"「That's why」=だからこそ。前の内容を受けて結論を述べる定番フレーズ。"},
+{jp:"新しい目標ができると、どうやって達成するか考えるプロセスが大好きです。",en:"Whenever I have a new goal, I love the process of figuring out how to achieve it.",pt:"「Whenever」=〜する時はいつでも。「figure out」=知恵を絞って解決策を見つける。",corrG:[0,1]},
+{jp:"その目標に到達することで、大きな幸福感が得られます。",en:"Reaching that goal gives me a huge boost of happiness.",pt:"「a huge boost of happiness」=幸福度爆上がり！「makes me happy」より感情が強く伝わる。",corrV:[0]},
+{jp:"これが私のあり方です。",en:"This is just the way I am.",pt:"「the way I am」=ありのままの私。「This is my personality」より柔らかくナチュラル。",corrG:[2]},
+],
+vocab:[
+{word:"take on challenges",jp:"挑戦に立ち向かう",bctx:"「I love taking on challenges」\n能動的な臨場感が出る表現"},
+{word:"catches my interest",jp:"興味を引く",bctx:"「anything that catches my interest」\n自然な口語表現"},
+{word:"give it a shot",jp:"とりあえずやってみる",bctx:"「I just give it a shot」\n気軽に挑戦するニュアンス"},
+{word:"make it work",jp:"なんとかうまくいくようにする",bctx:"「I look for ways to make it work」\nポジティブで前向きな表現"},
+{word:"figure out",jp:"解決策を見つける（句動詞）",bctx:"「figuring out how to achieve it」\n知恵を絞って考えるニュアンス"},
+{word:"a huge boost of happiness",jp:"大きな幸福感・幸福度爆上がり",bctx:"「gives me a huge boost of happiness」\n感情を強く表現するフレーズ"},
+{word:"the way I am",jp:"ありのままの私",bctx:"「This is just the way I am」\n柔らかくナチュラルな自己表現"},
+],
+phrases:[
+{en:"Instead of focusing on ~, I look for ways to...",jp:"〜に集中するのではなく、…する方法を探す",usage:"「Instead of」で対比を作り、自分のポジティブな姿勢を強調できます。スピーチの構成に使える便利な表現。"},
+{en:"Whenever I have a new goal...",jp:"新しい目標ができると必ず...",usage:"「Whenever」=複合関係副詞で「〜する時はいつでも（毎回）」という繰り返しのニュアンス。習慣や性格を語る時に効果的。"},
+{en:"I love the process of figuring out how to...",jp:"〜するにはどうするか考えるプロセスが好き",usage:"「the process of ~ing」で過程そのものを楽しむ表現。「figure out」は単純な「think」より知恵を絞るニュアンスが強い。"},
+{en:"a huge boost of happiness",jp:"大きな幸福感・幸福度爆上がり",usage:"英語では感情を少し大げさに表現するのが自然。「happy」より「a huge boost of happiness」の方が生き生きと伝わる。"},
+{en:"This is just the way I am.",jp:"これがまさに私らしさです",usage:"「just」を入れることで「まさにそれが私なんです」という強調が加わる。自己紹介やスピーチの締めに最適。"},
+],
+correction:{
+grammar:[
+{after:"Whenever I want to...",before:"When I want to...",explain:"<em>Whenever</em> を使うことで「〜したい時はいつでも（毎回）」というニュアンスがぐっと強まります。あゆみさんの「いつだって挑戦したい」という姿勢をより強調できます✨"},
+{after:"figuring out how to...",before:"thinking how to",explain:"<em>think</em> は「ぼんやり考える」イメージ。<em>figure out</em> は「知恵を絞って解決策を見つける」というニュアンス。あゆみさんの積極的な気持ちにより合っています！"},
+{after:"just the way I am",before:"This is my personality.",explain:"<em>the way I am（ありのままの私）</em>と言うと、より柔らかく、ナチュラルさが出ます！「これが私らしさなんです」という感じで✨"},
+],
+vocab:[
+{after:"a huge boost of happiness",before:"makes me happy",explain:"「幸福度、爆上がり！」という感じで、<em>happy</em> よりも強調できる表現。英語はちょっと大げさに言ったりしますよね☺️"},
+{after:"taking on challenges",before:"I like challenges",explain:"<em>take on</em> を使うと「挑戦に立ち向かう」という能動的な臨場感が出ます💪",comment:"さらに、自由ノート欄に「やってみたいな、と思ったら、とにかくやってみる、できない理由を考えるのではなく、やれる方法を考えている」というニュアンスが書かれていたので、I just want to try anything that catches my interest や I love the process of figuring out how to achieve it. など、その後に続く文章も少しアレンジしてみました💡"},
+{after:"make it work",before:"manage it",explain:"<em>make it work</em> は「（どんな状況でも）なんとかうまくいくようにする！」という、よりポジティブな印象の言葉です☺️"},
+]}
+},
+
+"Week 3":{
+speech:"Since I arrived in Singapore, I've been struggling every single day. One of the most frustrating things is that some people here communicate in Chinese. At first, I didn't realize how common that was. I imagined that everyone would speak fluent English, with an American or British accent. But it was totally different! When I ask a question in English, they sometimes answer in Chinese. Whenever I was in that situation, I would feel lost, thinking, \"Oh... what should I do now?\" Besides the language barrier, I also faced a tough situation a few days ago. I had to settle my taxes before leaving. I assumed the company would send me the necessary documents, but unfortunately, I never received anything. I was so eager to get back to Japan to see my lovely cats! Eventually, I figured out how to pay them on my own, so now I'm all set to leave Singapore. In the end, my time here became a good memory, and I learned a lot about cultural differences. I realized how much I love Japan, and this was a great opportunity to reappreciate Japanese culture as well.",
+instant:[
+{jp:"シンガポールに来てから、毎日奮闘し続けています。",en:"Since I arrived in Singapore, I've been struggling every single day.",pt:"「Since + 過去形 + 現在完了進行形」の組み合わせ。継続を表す定番の時制パターン。",corrG:[0]},
+{jp:"最も不満に感じることの一つは、ここの人が中国語でコミュニケーションを取ることです。",en:"One of the most frustrating things is that some people here communicate in Chinese.",pt:"「One of the most + 形容詞 + things is that」は「最も〜なことの一つは…ということ」。",corrG:[1]},
+{jp:"最初は、それがどれほど一般的かに気づきませんでした。",en:"At first, I didn't realize how common that was.",pt:"「At first」=最初は。「Back then」は遠い過去に使うので、移住当初には「At first」が自然。",corrV:[0]},
+{jp:"みんながアメリカ訛りかイギリス訛りで流暢な英語を話すと想像していました。",en:"I imagined that everyone would speak fluent English, with an American or British accent.",pt:"過去に想像していたことなので「imagined」。続く助動詞も「will」ではなく過去の推量「would」で時制を揃える。",corrG:[2]},
+{jp:"でも実際は全然違いました！",en:"But it was totally different!",pt:"「totally different」=全然違う。強調したい時に「totally」を使うと口語らしくなる。"},
+{jp:"英語で質問すると、中国語で答えてくることもありました。",en:"When I ask a question in English, they sometimes answer in Chinese.",pt:"「When I ask...」現在形で習慣的な状況を描写。"},
+{jp:"そういう状況になるたびに、途方に暮れていました。",en:"Whenever I was in that situation, I would feel lost.",pt:"「be in that situation」=その状況の中にいる。「meet this situation」より自然な英語表現。",corrG:[3]},
+{jp:"言語の壁の他にも、数日前に大変な状況がありました。",en:"Besides the language barrier, I also faced a tough situation a few days ago.",pt:"「Besides ~」=〜に加えて。話題を広げる接続表現。"},
+{jp:"税金を出国前に精算しなければなりませんでした。",en:"I had to settle my taxes before leaving.",pt:"「settle my taxes」=税金を精算する。「pay my tax」より洗練された表現。",corrV:[1]},
+{jp:"会社が必要な書類を送ってくれると思っていましたが、残念ながら何も受け取りませんでした。",en:"I assumed the company would send me the necessary documents, but unfortunately, I never received anything.",pt:"「I assumed」=〜だと思っていた。予測が外れた時に使う表現。"},
+{jp:"日本に帰ってかわいい猫に会いたくてたまりませんでした！",en:"I was so eager to get back to Japan to see my lovely cats!",pt:"「be eager to」=〜したくてたまらない。「want to」より情熱的で前のめりなニュアンス🔥",corrV:[2]},
+{jp:"最終的には自分で支払い方を調べたので、シンガポールを出る準備は万端です。",en:"Eventually, I figured out how to pay them on my own, so now I'm all set to leave Singapore.",pt:"「I'm all set」=準備万端！ネイティブが口癖のように使うポジティブで軽やかなフレーズ。",corrV:[3]},
+{jp:"シンガポールでの時間は良い思い出になり、文化の違いについてたくさん学びました。",en:"In the end, my time here became a good memory, and I learned a lot about cultural differences.",pt:"「cultural differences」=文化の違い。形容詞+名詞の正しい形。",corrV:[4]},
+{jp:"日本がどれだけ好きかを実感しました。",en:"I realized how much I love Japan.",pt:"「how much」を加えることで「どれだけ日本を愛しているか痛感した」という感情の深みが増す💞",corrG:[4]},
+],
+vocab:[
+{word:"I've been struggling",jp:"ずっと奮闘し続けている（現在完了進行形）",bctx:"「Since I arrived... I've been struggling」\n継続のニュアンスを出す時制の使い方"},
+{word:"At first",jp:"最初は（副詞句）",bctx:"「Back then」ではなく「At first」\n移住当初など近い過去の「最初は」に使う"},
+{word:"settle my taxes",jp:"税金を精算・片付ける",bctx:"「pay my tax」よりも洗練された表現\n手続きを「片付ける」ニュアンス"},
+{word:"be eager to",jp:"〜したくてたまらない",bctx:"「want to」より情熱的で前のめり\n「I was so eager to get back to Japan」"},
+{word:"I'm all set",jp:"準備万端・もう大丈夫！",bctx:"ネイティブの口癖フレーズ\n日常でもよく使える軽やかな表現🌞"},
+{word:"cultural differences",jp:"文化の違い（名詞句）",bctx:"「culture different」ではなく\n形容詞+名詞の正しい形で使おう"},
+{word:"how much I love Japan",jp:"どれだけ日本を愛しているか（間接疑問文）",bctx:"「I love Japan」より感情の深みが増す\nhow much を加えるテクニック"},
+],
+phrases:[
+{en:"Since I arrived in ~, I've been -ing",jp:"〜に来てからずっと…し続けている",usage:"「Since + 過去形 + 現在完了進行形」は継続を表す鉄板パターン。旅行記やスピーチの冒頭に使えます。"},
+{en:"One of the most ~ things is that...",jp:"最も〜なことの一つは…ということです",usage:"「One of the most + 形容詞 + things」は問題点や特徴を挙げる時の便利な構文。that 節を続けるのを忘れずに。"},
+{en:"I imagined that everyone would...",jp:"みんな〜するだろうと思っていました",usage:"過去の思い込みを語る時の時制の一致。「imagined」という過去形の後は「would」を使うのがルール。"},
+{en:"I was so eager to get back to...",jp:"〜に帰りたくてたまらなかった",usage:"「be eager to」は「want to」より遥かに情熱的。「so」を前に置くと感情がより強調されます🔥"},
+{en:"I'm all set to...",jp:"〜する準備が万端です",usage:"「準備ができた」をスマートに言う表現。「I'm ready」より軽やかでネイティブらしい響きになります🌞"},
+],
+correction:{
+grammar:[
+{after:"Since I arrived... I've been struggling",before:"Since I've arrive... I'm struggling",explain:"「到着してからずっと（今も）頑張っている」という継続のニュアンスを出すには、<em>I've been struggling</em> がベスト！"},
+{after:"One of the most frustrating things is that...",before:"One of the frustrated \"thing\" is \"some\" people",explain:"「いくつかある中の1つ」なので <em>things</em> と複数形に。後ろに文章を続けるために <em>that</em> を補うとスムーズです🙆‍♀️",comment:"thing → things と複数形に変え、さらに後ろに that を加えることで文をスムーズに続けられるようにしました！"},
+{after:"I imagined that everyone would speak...",before:"My images before coming here was that they speak...",explain:"過去に想像していたことなので <em>imagined</em>。続く助動詞も <em>would</em> を使うと時制が揃います⏰"},
+{after:"Whenever I was in that situation...",before:"Whenever I met this situation...",explain:"「状況に会う（meet）」よりも、「その状況の中にいる（<em>be in</em>）」の方が英語では自然な響きに👌"},
+{after:"I realized how much I love Japan",before:"I realized I love Japan.",explain:"<em>how much</em> を加えることで感情の深みがグッと増します💞"},
+],
+vocab:[
+{after:"At first",before:"Back then",explain:"<em>Back then</em> は「遠い昔」を指すことが多いです。移住当初のことを話すなら <em>At first</em> がピッタリ！"},
+{after:"Settle my taxes",before:"Pay my tax",explain:"税金関係の手続きを「片付ける、精算する」という時は <em>settle</em> を使うと洗練された表現に🤓"},
+{after:"I was so eager to...",before:"I wanted to...",explain:"「〜したくてたまらない！」という前のめりな気持ちを表現するには <em>be eager to</em> の方が情熱的🔥"},
+{after:"I'm all set",before:"I'm free to leave",explain:"「準備万端！」という時にネイティブが口癖のように使う、ポジティブで軽やかなフレーズ🌞"},
+{after:"Cultural differences",before:"culture different",explain:"形容詞 + 名詞の形で <em>cultural differences</em> とする方が座りが良く、会話でも頻出のセットフレーズです。"},
+]}
+},
+
+"Week 4":{
+speech:"First of all, I love visiting zoos and watching animals. In Singapore, there are five different types of zoos in the same area, and I even have an annual pass to visit whenever I want. I usually go there by Grab, a popular taxi service in Singapore, but I recently felt like stepping out of my comfort zone and decided to take on the challenge of going by bicycle. I checked Google Maps to see how long the trip would take, and it said, \"It takes about 45 minutes.\" I thought, \"I can handle that!\" However, the next day, it actually took me a whopping one hour and 45 minutes. I was like, \"An extra hour?! Where did that come from?!\" I eventually realized that the estimate was for a road bike traveling at high speeds on the main road. In reality, I stayed on the sidewalk and ran into some road construction on my way. That's why it took so long. Looking back, it's a good memory, but at the time, I definitely didn't want to bike back home!",
+instant:[
+{jp:"まず、私は動物園を訪れて動物を見るのが大好きです。",en:"First of all, I love visiting zoos and watching animals.",pt:"「First of all」=まず最初に。スピーチや話の導入に使う定番フレーズ。"},
+{jp:"シンガポールには同じエリアに5種類の動物園があります。",en:"In Singapore, there are five different types of zoos in the same area.",pt:"「types」は具体的な数字があるので複数形に。「type of zoos」→「types of zoos」。",corrG:[0]},
+{jp:"好きな時にいつでも訪れられる年間パスも持っています。",en:"I even have an annual pass to visit whenever I want.",pt:"「whenever I want」=好きな時にいつでも。「freely」より年パスの特権が伝わる表現。",corrV:[4]},
+{jp:"普段はシンガポールで人気のタクシーサービス、Grabで行くのですが、最近コンフォートゾーンを出て自転車で行くことに挑戦しようと思い立ちました。",en:"I usually go there by Grab, a popular taxi service in Singapore, but I recently felt like stepping out of my comfort zone and decided to take on the challenge of going by bicycle.",pt:"「a popular taxi service in Singapore」はGrabの説明を挿入句で加えた表現。「felt like -ing」=〜したい気分だった。",corrG:[1],corrV:[3]},
+{jp:"旅にどのくらい時間がかかるか確認しました。",en:"I checked Google Maps to see how long the trip would take.",pt:"全体が過去の話なので「would take」で時制の一致。「how long does it take」ではなく「would take」。",corrG:[2]},
+{jp:"「これくらいなら大丈夫！」と思いました。",en:"I thought, \"I can handle that!\"",pt:"「handle」=対処できる。「I can do it」より具体的な自信を表現する動詞。"},
+{jp:"しかし翌日、実際にはなんと1時間45分もかかりました。",en:"However, the next day, it actually took me a whopping one hour and 45 minutes.",pt:"「It takes (人) (時間)」が正しい形。「a whopping」=なんと〜も！驚きを強調する副詞。",corrG:[3],corrV:[0]},
+{jp:"私は「え、1時間も多くかかったの？！どういうこと？！」という感じでした。",en:"I was like, \"An extra hour?! Where did that come from?!\"",pt:"「I was like」=ネイティブが心の声を表現する時に使う口語表現。「I thought」より感情が伝わる。",corrV:[1]},
+{jp:"最終的に、Googleマップの予測はメイン道路を高速で走るロードバイク用だったと気づきました。",en:"I eventually realized that the estimate was for a road bike traveling at high speeds on the main road.",pt:"「I eventually realized」=最終的に気づいた。「eventually」で時間が経ってから気づいたニュアンスが出る。"},
+{jp:"実際には、歩道を走り、途中で道路工事にも遭遇しました。",en:"In reality, I stayed on the sidewalk and ran into some road construction on my way.",pt:"「In reality」=実際には。理想と現実を対比させる表現。「Actually」も可。",corrV:[2]},
+{jp:"だからこそ、そんなに時間がかかったのです。",en:"That's why it took so long.",pt:"「That's why」=だからこそ。前の説明を受けて結論を述べる定番フレーズ。"},
+{jp:"振り返ってみると良い思い出ですが、当時は絶対に自転車で帰りたくありませんでした！",en:"Looking back, it's a good memory, but at the time, I definitely didn't want to bike back home!",pt:"「Looking back」=振り返ってみると。現在の視点から過去を語るニュアンスが出る分詞構文。",corrG:[4]},
+],
+vocab:[
+{word:"five different types of zoos",jp:"5種類の動物園",bctx:"具体的な数字があるときは\n「type」→「types」と複数形に"},
+{word:"whenever I want",jp:"好きな時にいつでも",bctx:"「freely」より年パスの特権が伝わる\n「visit whenever I want」"},
+{word:"felt like stepping out of my comfort zone",jp:"コンフォートゾーンから出たい気分だった",bctx:"「felt like -ing」=〜したい気分だった\nワクワクした気持ちが自然に伝わる"},
+{word:"take on the challenge",jp:"挑戦に立ち向かう（句動詞）",bctx:"「took a challenges」ではなく\n「take on」でそのまま覚えよう👌"},
+{word:"a whopping",jp:"なんと〜も！（強調の副詞）",bctx:"「a whopping 1時間45分」\n驚きを強調するスパイス💫"},
+{word:"I was like, \"...\"",jp:"〜という感じでした（心の声）",bctx:"「I thought」より口語的\n感情がより伝わりやすい表現👀"},
+{word:"In reality",jp:"実際には（対比の副詞句）",bctx:"理想と現実を対比させる\n「Actually」より効果的な場面も"},
+{word:"Looking back,",jp:"振り返ってみると（分詞構文）",bctx:"現在の視点から過去を語る\nスピーチのまとめに最適"},
+],
+phrases:[
+{en:"I felt like stepping out of my comfort zone",jp:"コンフォートゾーンから出てみたい気分だった",usage:"「felt like -ing」は「〜したい気分だった」という自然な口語表現。その時の感情やワクワク感を伝えるのに効果的。"},
+{en:"It actually took me a whopping ~",jp:"実際にはなんと〜もかかった",usage:"「It takes (人) (時間)」が「（時間が）かかる」の正しい形。「a whopping」で驚きをドラマチックに表現。"},
+{en:"I was like, \"...\"",jp:"〜という感じでした（心の声・独り言）",usage:"ネイティブが心の声や独り言を表現する時の定番表現。「I thought」より生き生きとして感情が伝わりやすい👀"},
+{en:"In reality, ...",jp:"実際には...",usage:"事前の期待・予測と実際の結果を対比させる表現。「Actually」も使えるが「In reality」はより明確な対比感が出る。"},
+{en:"Looking back, it's a good memory.",jp:"振り返ってみると、良い思い出です。",usage:"「Looking back」は分詞構文で「振り返ってみると」。現在の自分が過去を語るニュアンスが出て、スピーチのまとめに最適。"},
+],
+correction:{
+grammar:[
+{after:"five different types of zoos",before:"5 different type of zoos",explain:"「5」という具体的な数字がある場合、<em>types</em> と複数形にしてね🙆‍♀️"},
+{after:"felt like stepping out of my comfort zone",before:"I thought that I wanted to step out...",explain:"<em>felt like -ing</em>（〜したい気分だった）を使うと、その時の「やってみよう！」というワクワクした気持ちが自然に伝わります💗",comment:"I felt like -ing にすることで、突然「やってみよう！」と思い立った時の衝動的なワクワク感がぐっと伝わります。I thought that I wanted to はやや説明的な表現なので、口語では felt like の方がずっと自然です✨"},
+{after:"how long the trip would take",before:"how long does it take",explain:"文全体の過去の話に合わせて <em>would</em> を使うと、時制が一致してスムーズに。"},
+{after:"it actually took me...",before:"I actually took...",explain:"「（時間が）かかる」と言う時は、<em>It takes (人) (時間)</em> という形にするのが一般的な正しい形⏰"},
+{after:"Looking back, it's a good memory",before:"This became a good memory",explain:"<em>Looking back</em>（振り返ってみると）というフレーズを添えることで、現在の視点から過去を語っているニュアンスが出てスムーズな展開に☺️"},
+],
+vocab:[
+{after:"a whopping",before:"（なし）",explain:"「なんと〜も！」という驚きを強調する副詞😳45分のはずが1時間45分もかかった！という驚愕を表現するのに最高なスパイス💫",comment:"元のスクリプトにはなかった表現ですが、「え、こんなにかかったの？！」という驚きをドラマチックに伝えるために追加しました。日常会話でもよく使えるのでぜひ！"},
+{after:"I was like, \"...\"",before:"I thought \"...\"",explain:"独り言や心の声を表現するとき、ネイティブは <em>I was like</em> をよく使ってます。より口語的で、その時の感情が伝わりやすくなります👀"},
+{after:"In reality",before:"Actually",explain:"<em>Actually</em> でもOK！理想（マップの予測）と現実（実際の状況）を対比させるのに効果的な <em>In reality</em> もぜひAyumi-sanのものにしちゃってください😍"},
+{after:"take on the challenge",before:"took a challenges",explain:"「挑戦を引き受ける、挑む」というセットフレーズ（句動詞）。<em>take on</em> でそのまま覚えちゃってくださいね👌"},
+{after:"Whenever I want",before:"freely",explain:"「自由に行ける」を <em>visit whenever I want</em>（好きな時にいつでも行ける）と言うと、年パスを持っている特権がより強調されます🙆‍♀️"},
+]}
+},
+
+"Week 5":{
+speech:"I'd say rock climbing was the best lesson ever. That's because the experience truly made my life better. Initially, I just wanted to learn how to handle mountaineering safely, rather than for fun. For example, preparation is crucial. If your gear doesn't work correctly, it could put your life and your teammates' lives in danger. So, you have to plan carefully and execute that plan. If an issue arises, you must quickly think of a backup plan, even under pressure on a rock wall. After each climb, you should review everything to improve your skills and safety. But in reality, every time I was on the wall, I thought, \"Why did I start this?! I'm so scared!!\" On the other hand, I had no choice but to keep moving forward because my stamina was running out. This situation made me tough. Now, if something unexpected happens in my daily life, I can stay calm and manage it. All in all, this is very similar to my job as an aviation maintenance engineer. This lesson helps me grow and makes my life absolutely fantastic!",
+instant:[
+{jp:"ロッククライミングは今まで最高のレッスンだったと思います。",en:"I'd say rock climbing was the best lesson ever.",pt:"「I'd say」=個人的にはですが。「the best ~ ever」=今まで最高の〜。"},
+{jp:"その経験が私の人生を本当に豊かにしてくれたからです。",en:"That's because the experience truly made my life better.",pt:"「That's because」=それは〜だからです。理由を説明する定番の接続表現。"},
+{jp:"最初は楽しみのためではなく、登山を安全にこなす方法を学びたかっただけです。",en:"Initially, I just wanted to learn how to handle mountaineering safely, rather than for fun.",pt:"「handle」=対処する、扱う。「process about」より自然な表現。",corrV:[0]},
+{jp:"例えば、準備は非常に重要です。",en:"For example, preparation is crucial.",pt:"「For example」=例えば。具体例を挙げる定番フレーズ。「crucial」=極めて重要・欠かせない。",corrV:[1]},
+{jp:"ギアが正しく機能しないと、あなたやチームメートの命を危険にさらす可能性があります。",en:"If your gear doesn't work correctly, it could put your life and your teammates' lives in danger.",pt:"「put (人) in danger」=人を危険な状態に置く。「be dangerous」より力強く正確な表現。",corrG:[0]},
+{jp:"だから、慎重に計画を立て、その計画を実行しなければなりません。",en:"So, you have to plan carefully and execute that plan.",pt:"「execute that plan」=その計画を実行する。「execute」はビジネスでもよく使う重要単語。"},
+{jp:"問題が発生した場合、たとえ岩壁でプレッシャーの下でも、素早くバックアッププランを考えなければなりません。",en:"If an issue arises, you must quickly think of a backup plan, even under pressure on a rock wall.",pt:"「arise」=予期せぬトラブルが生じる。「happen」より少し知的な表現。「backup plan」=代わりの案。",corrG:[1],corrV:[2]},
+{jp:"各クライムの後、スキルと安全性を向上させるために全てを見直すべきです。",en:"After each climb, you should review everything to improve your skills and safety.",pt:"「review everything」=全てを見直す。「improve your skills」=スキルを磨く。"},
+{jp:"でも実際には、壁にいる度に「なぜこれを始めたの？！怖い！！」と思っていました。",en:"But in reality, every time I was on the wall, I thought, \"Why did I start this?! I\'m so scared!\"",pt:"「in reality」=でも実際には。理想と現実を対比させる表現。"},
+{jp:"前へ進み続けるしかありませんでした。スタミナが切れかけていたからです。",en:"I had no choice but to keep moving forward because my stamina was running out.",pt:"「have no choice but to」=〜するより他に道はない。「running out」=切れかけていた。",corrG:[2,3]},
+{jp:"この経験が私を強くしてくれました。",en:"This situation made me tough.",pt:"「tough」=困難に耐えるしぶとさ・精神的な強さ。「strong」より細かいニュアンスが出る。",corrV:[3]},
+{jp:"日常生活で予期せぬことが起きた場合、冷静でいられます。",en:"Now, if something unexpected happens in my daily life, I can stay calm and manage it.",pt:"「something unexpected」=予想外のこと。「something I don't want」より的確に表現。",corrG:[4]},
+{jp:"これは航空整備士としての仕事にとても似ています。",en:"All in all, this is very similar to my job as an aviation maintenance engineer.",pt:"「All in all」=総じて。スピーチのまとめに使う定番フレーズ。"},
+{jp:"このレッスンは私の成長を助け、人生を本当に素晴らしいものにしてくれます！",en:"This lesson helps me grow and makes my life absolutely fantastic!",pt:"「absolutely fantastic」=文句なしに素晴らしい！「absolutely」で感情を強調。"},
+],
+vocab:[
+{word:"handle mountaineering safely",jp:"登山を安全にこなす",bctx:"「process about mountaineering」ではなく\n「handle」=対処する、扱う"},
+{word:"crucial",jp:"極めて重要・欠かせない",bctx:"「so important」より重みが伝わる\n命に関わる準備の深刻さを表現"},
+{word:"put ~ in danger",jp:"〜を危険にさらす",bctx:"「It could put your life in danger」\n命に関わる表現の定番熟語"},
+{word:"arise",jp:"（問題・トラブルが）発生する",bctx:"「happen」より少し知的な表現\n「If an issue arises」"},
+{word:"backup plan",jp:"バックアッププラン・代替案",bctx:"「other plan」ではなく「backup plan」\n「Plan B」とも言う"},
+{word:"have no choice but to",jp:"〜するより他に道はない",bctx:"「I had no choice but to keep moving forward」\n極限状態のニュアンスが伝わる"},
+{word:"running out",jp:"切れかける・尽きかける",bctx:"「my stamina was running out」\nエネルギーが減っていく様子を表す"},
+{word:"made me tough",jp:"私を精神的に強くした",bctx:"「strong」より「tough」の方が\n困難に耐えるしぶとさを表現"},
+],
+phrases:[
+{en:"It could put your life in danger.",jp:"命を危険にさらす可能性があります。",usage:"「put (人/物) in danger」は危険を表す力強い熟語。「be dangerous」より直接的で緊迫感が出ます。"},
+{en:"If an issue arises, you must think of a backup plan.",jp:"問題が発生したら、バックアッププランを考えなければなりません。",usage:"「arise」は「happen」より少し知的。「backup plan」は日常でもビジネスでも使えるので覚えておきたい表現。"},
+{en:"I had no choice but to keep moving forward.",jp:"前へ進み続けるしかありませんでした。",usage:"「have no choice but to」=〜するより他に道はない。追い詰められた状況を表す非常に力強い表現。"},
+{en:"My stamina was running out.",jp:"スタミナが切れかけていました。",usage:"「run out」はエネルギーや物が「尽きる・なくなる」という意味。「exhausted」より減っていくプロセスのニュアンスが強い。"},
+{en:"If something unexpected happens...",jp:"もし予期せぬことが起きたら...",usage:"「something unexpected」は「something I don't want」より的確に「予想外の事態」を表現できる便利な表現。"},
+],
+correction:{
+grammar:[
+{after:"It could put your life in danger",before:"you and your teammates life might be dangerous.",explain:"「人生が危険だ」ではなく、<em>put (someone) in danger</em>（人を危険な状態に置く）という熟語を使うと、意味的にも正確で力強い表現に💪"},
+{after:"If an issue arises...",before:"Once some issue happen...",explain:"「起こる」という意味の <em>arise</em> は、予期せぬトラブルなどが生じる際に使われる、happen よりも少し知的な単語✅ 単数形の <em>an issue</em> に合わせて <em>arises</em> とします🤓"},
+{after:"I had no choice but to keep moving forward",before:"I only had to move forward...",explain:"<em>have no choice but to...</em>（〜するより他に道はない）というフレーズを使うことで、「怖くても進むしかない！」という極限状態のニュアンスがバッチリ伝わります✊",comment:"I only had to move forward は「進むだけでよかった」という意味に聞こえてしまうことも。I had no choice but to にすることで「それしか選択肢がなかった」という絶体絶命感がしっかり伝わります！"},
+{after:"My stamina was running out",before:"my stamina was getting exhaust...",explain:"「使い果たす」はここでは <em>run out</em> がベストマッチ🙆‍♀️ エネルギーが減っていく様子には <em>running out</em> がニュアンス的により近いかな？と思います🪫"},
+{after:"If something unexpected happens...",before:"If something happen that I don't want...",explain:"<em>something unexpected</em>（予想外のこと）という一言で、「自分が望まないトラブル」をより的確に表現できます💥"},
+],
+vocab:[
+{after:"handle mountaineering safely",before:"process about mountaineering safely",explain:"<em>handle</em>（対処する、扱う）を使うと、登山の技術や安全管理を「こなす」というニュアンスが出ます⛰️"},
+{after:"crucial",before:"so important",explain:"important よりも「極めて重要」「欠かせない」という意味の <em>crucial</em> を使うと、命に関わる準備の重みが伝わります❤️‍🩹"},
+{after:"backup plan",before:"other plan",explain:"代わりの案のことを <em>backup plan</em> とよく言います（もしくはPlan Bとも）◎ビジネスでも日常でも使えるのでぜひ！"},
+{after:"made me tough",before:"made me strong",explain:"<em>strong</em> ももちろんOK！困難に耐える「しぶとさ」や「精神的な強さ」には <em>tough</em> がよく使われます💪"},
+]}
+},
+
+"Week 7":{
+speech:"I'd say I prefer making plans rather than being spontaneous, mostly because I don't want to miss out on anything I want to do. My recent travel style is to visit a place for a few days whenever I find something I'm interested in. For instance, this is a true story of mine: when I wanted to see a show in the U.S., I booked it in advance. I didn't want to miss it since it was the whole purpose of my short trip! If I hadn't researched things like timetables or seat availability beforehand, I wouldn't have been able to enjoy it, even while in the U.S. That's why I usually plan ahead. On the other hand, once I achieve the purpose of my trip, I enjoy being spontaneous for the remaining time, by taking a walk or eating local food. Sadly, as I get older, I've realized it's not that easy to stay hungry, even though I want to try so many attractive foods. Oh no! At that time in the U.S., I actually ended up enjoying the same show two more times spontaneously during my two-night trip. All in all, I really want to enjoy the purpose of my trip, while also embracing things I run into, like spotting wild animals.",
+instant:[
+{jp:"私は行き当たりばったりよりも計画を立てることを好みます。主に、やりたいことを何も見逃したくないからです。",en:"I'd say I prefer making plans rather than being spontaneous, mostly because I don't want to miss out on anything I want to do.",pt:"「mostly because」=主に〜だから。理由を自然に続ける表現。",corrG:[0]},
+{jp:"やりたいことを見逃したくないので、計画を立てることが多いです。",en:"I don't want to miss out on anything I want to do.",pt:"「miss out on」=（楽しそうな機会を）逃す。単なる「miss」より具体的なニュアンス。",corrV:[0]},
+{jp:"最近の旅スタイルは、興味があるものを見つけたら数日間その場所を訪れることです。",en:"My recent travel style is to visit a place for a few days whenever I find something I'm interested in.",pt:"「whenever I find」=〜を見つけたらいつでも。Wheneverで習慣を表現。"},
+{jp:"例えば、これは私の本当の話です：アメリカでショーを見たかったので、事前に予約しました。",en:"For instance, this is a true story of mine: when I wanted to see a show in the U.S., I booked it in advance.",pt:"「For instance」=例えば。「this is a true story of mine」=これは私の実話です。"},
+{jp:"それが短い旅行の目的そのものだったので、見逃したくありませんでした！",en:"I didn't want to miss it since it was the whole purpose of my short trip!",pt:"「since」=〜なので。理由を自然に繋ぐ接続詞。"},
+{jp:"時刻表や座席の空き状況などを事前に調べていなければ、アメリカにいながらも楽しめなかったでしょう。",en:"If I hadn't researched things like timetables or seat availability beforehand, I wouldn't have been able to enjoy it, even while in the U.S.",pt:"「If I hadn't + 過去分詞... wouldn't have been able to」は仮定法過去完了。「even while in the U.S.」で強調。",corrG:[1],corrV:[1]},
+{jp:"だからこそ、私はいつも前もって計画を立てます。",en:"That's why I usually plan ahead.",pt:"「plan ahead」=前もって計画する。「make plans in advance」より一言でこなれた表現。",corrV:[2]},
+{jp:"一方で、旅の目的を達成したら、散歩したり地元の食べ物を食べたりしながら、残りの時間は気の赴くままに楽しみます。",en:"On the other hand, once I achieve the purpose of my trip, I enjoy being spontaneous for the remaining time, by taking a walk or eating local food.",pt:"「once」=一旦〜したら。「after」も正解だが「once」は条件が満たされた感じをより強調。",corrG:[2]},
+{jp:"悲しいことに、歳を重ねるにつれて、食べたいものがたくさんあっても、お腹を空かせた状態を保つのはそれほど簡単ではないと気づきました。",en:"Sadly, as I get older, I've realized it's not that easy to stay hungry, even though I want to try so many attractive foods.",pt:"「stay hungry」=お腹が空いた状態を保つ。ユーモアも込めた表現。",corrV:[3]},
+{jp:"あら大変！",en:"Oh no!",pt:"「Oh no!」=あらら！驚きや困惑を表す口語表現。"},
+{jp:"その時アメリカで、2泊の旅の間に思い立って同じショーをさらに2回見ることになりました。",en:"At that time in the U.S., I actually ended up enjoying the same show two more times spontaneously during my two-night trip.",pt:"「ended up -ing」=（予定外だったけど）結局〜することになった。",corrV:[4]},
+{jp:"総じて、旅の目的を楽しみながら、野生動物を見かけるなど出会うものも受け入れたいと思っています。",en:"All in all, I really want to enjoy the purpose of my trip, while also embracing things I run into, like spotting wild animals.",pt:"「while also -ing」で「〜もしつつ」という付け足しのニュアンス。「like spotting wild animals」で具体例を追加。",corrG:[3]},
+],
+vocab:[
+{word:"miss out on",jp:"（機会・楽しみを）逃す",bctx:"「miss」より「miss out on」の方が\n「逃す」ニュアンスがバッチリ出る🙌"},
+{word:"seat availability",jp:"座席の空き状況",bctx:"「available seats」ではなく\n「availability」で洗練された表現に✊"},
+{word:"plan ahead",jp:"前もって計画する（動詞句）",bctx:"「make plans in advance」より\n一言でこなれた表現"},
+{word:"If I hadn't... I wouldn't have been able to",jp:"〜していなかったら…できなかっただろう",bctx:"仮定法過去完了\n過去の後悔・仮定を表す鉄板パターン"},
+{word:"once I achieve ~",jp:"〜を達成したら（接続詞）",bctx:"「after」より条件が満たされた感じを強調\n「once」の使い分けをマスターしよう🌟"},
+{word:"stay hungry",jp:"お腹が空いた状態を保つ",bctx:"「be hungry」ではなく「stay」で\n状態の継続を表現"},
+{word:"ended up enjoying",jp:"結局〜することになった",bctx:"「ended up -ing」=（予定外だったけど）\n結局〜することになった"},
+],
+phrases:[
+{en:"I prefer making plans rather than being spontaneous.",jp:"行き当たりばったりよりも計画を立てることを好みます。",usage:"「prefer A rather than B」の形。AとBを揃えること（making/being）でリズムが整う。"},
+{en:"I don't want to miss out on ~",jp:"〜を逃したくない",usage:"「miss out on」は単なる「miss」より「楽しそうな機会を逃す」というニュアンスが強い。日常会話でも頻繁に使われる。"},
+{en:"If I hadn't ~, I wouldn't have been able to...",jp:"〜していなかったら、…できなかっただろう",usage:"仮定法過去完了のパターン。過去の後悔や「あの時こうしていなければ」を表現する時の鉄板構文。"},
+{en:"Once I achieve the purpose, I enjoy being spontaneous.",jp:"目的を達成したら、あとは気の赴くままに楽しみます。",usage:"「once」は「一旦〜したら、あとは自由！」という条件が満たされた感じを強調。「after」より解放感がある。"},
+{en:"I ended up enjoying it spontaneously.",jp:"思い立って結局楽しむことになりました。",usage:"「end up -ing」は「（予定外だったけど）結局〜することになった」という意味。spontaneousな流れを表現するのに最適。"},
+],
+correction:{
+grammar:[
+{after:"I prefer making plans rather than being spontaneous.",before:"I prefer to make plans rather than be spontaneous.",explain:"prefer A rather than B の形では、AとBの形を揃えると綺麗です！<em>making</em> と <em>being</em> で揃えて、リズムを整えました🙆‍♀️"},
+{after:"If I hadn't researched... I wouldn't have been able to...",before:"If I didn't research... I could not enjoy it...",explain:"「あの時〜していなかったら、〜できなかっただろう」という過去の後悔や仮定は、<em>had + 過去分詞</em> を使うとGood！"},
+{after:"once I achieve",before:"after I achieve",explain:"after も正解ですが、<em>once</em> を使うと「一旦〜しちゃえば、あとは自由！」という「条件が満たされた感じ」がより強調されて自然です🌟"},
+{after:"while also embracing things I run into",before:"and also something run into",explain:"文の最後に <em>while ~ing</em> を添えることで、「〜もしつつ」という付け足しのニュアンスがスムーズに繋がります💫"},
+],
+vocab:[
+{after:"miss out on",before:"miss",explain:"単なる <em>miss</em> よりも、<em>miss out on</em> と言うと「（楽しそうな機会やイベントを）逃す」というニュアンスがバッチリ出ます🙌"},
+{after:"seat availability",before:"available seats",explain:"予約の話をするときは <em>availability</em>（空き状況）という単語を使うと、ぐっと洗練された「準1級レベル」の響きに✊"},
+{after:"plan ahead",before:"make plans in advance",explain:"<em>plan ahead</em> は一言で「前もって計画する」という意味の便利な動詞句💡こなれ感がUP🤩"},
+{after:"it's not that easy to stay hungry",before:"it's not easy to be hungry",explain:"「お腹が空いた状態を保つ（＝もっと食べたいのにお腹がいっぱい）」というニュアンスなので、<em>stay hungry</em> と表現するとAyumi-sanのユーモアも含んだ感じで伝わります🙆‍♀️",comment:"be hungry は「今お腹が空いている」という一時的な状態。stay hungry にすると「空腹の状態を維持する（でも食べ過ぎてもうできない笑）」という継続のニュアンスが出て、Ayumi-sanのユーモアたっぷりなコメントがより伝わります😄"},
+{after:"ended up enjoying",before:"I enjoyed (two more times)",explain:"<em>ended up ~ing</em> は「（予定外だったけど）結局〜することになった」という意味。spontaneous な感じがよく伝わります！"},
+]}
+},
+
+"Week 8":{
+speech:"When I was asked about my idea of the ultimate leader, to be honest, I couldn't think of anything right away. However, looking back, I've met many types of leaders so far. I realized that I don't like leaders who get angry easily and refuse to take responsibility. If a leader behaves like that, their teammates might feel frustrated. They taught me what not to do. For instance, I think one of the biggest problems in the office is interpersonal relationships. That's why, I believe it's important for leaders to control their emotions and be considerate of others. In addition, the most important thing is a sense of humor!! And one more thing!! I feel that Fukino coach is one of the ultimate leaders for me. I'd like to tell her, \"Thank you as always for your thoughtful and powerful support!!\"",
+instant:[
+{jp:"究極のリーダーについて聞かれた時、正直、すぐには何も思い浮かびませんでした。",en:"When I was asked about my idea of the ultimate leader, to be honest, I couldn't think of anything right away.",pt:"「right away」=すぐに。最後に置くことで「即座には思いつかなかった」という時間的なニュアンスが強調される。",corrG:[0]},
+{jp:"しかし振り返ってみると、これまで多くのタイプのリーダーに出会ってきました。",en:"However, looking back, I've met many types of leaders so far.",pt:"「looking back」=振り返ってみると。「I've met」現在完了形で経験を表現。"},
+{jp:"私は、すぐ怒って責任を取ろうとしないリーダーが好きではないと気づきました。",en:"I realized that I don't like leaders who get angry easily and refuse to take responsibility.",pt:"「leaders」と複数形に。「〜なリーダー全般」を語る時は複数形が英語の自然なルール。「refuse to」=〜することを拒む。",corrG:[1],corrV:[0]},
+{jp:"リーダーがそのように振る舞うと、チームメートはフラストレーションを感じるかもしれません。",en:"If a leader behaves like that, their teammates might feel frustrated.",pt:"主語が「a leader（一人）」なので「behaves」と三単現のsをつける。",corrG:[2]},
+{jp:"彼らは私にやってはいけないことを教えてくれました。",en:"They taught me what not to do.",pt:"「what not to do」=やってはいけないこと。「what to do」の否定形で学びを表現する便利なフレーズ。"},
+{jp:"例えば、オフィスで最も大きな問題の一つは対人関係だと思います。",en:"For instance, I think one of the biggest problems in the office is interpersonal relationships.",pt:"「For instance」=例えば。「interpersonal relationships」=対人関係。",corrV:[1]},
+{jp:"だからこそ、リーダーが感情をコントロールし、他者に配慮することが重要だと思います。",en:"That's why, I believe it's important for leaders to control their emotions and be considerate of others.",pt:"「That's why」=だからこそ。「for leaders」で主体を明確に。「considerate」=相手を察して配慮する。",corrG:[3],corrV:[2]},
+{jp:"もう一つ！ユーモアのセンスが最も重要だと思います！！",en:"And one more thing!! The most important thing is a sense of humor!!",pt:"「And one more thing!!」=「そして、もう一つ大事なことが！」。「Furthermore」よりワクワクしたトーンが伝わる。",corrV:[3]},
+{jp:"Fukinoコーチは私にとって究極のリーダーの一人だと感じています。",en:"I feel that Fukino coach is one of the ultimate leaders for me.",pt:"「one of the ultimate leaders」=究極のリーダーの一人。「one of the」を使うことで謙虚さも表現できる。"},
+{jp:"いつも心のこもった力強いサポートをありがとうございます！",en:"I'd like to tell her, \"Thank you as always for your thoughtful and powerful support!!\"",pt:"「as always」=いつもながら。「Thank you」に加えることで継続的な感謝が伝わる表現。"},
+],
+vocab:[
+{word:"think of anything right away",jp:"すぐに何かを思いつく",bctx:"「come up with ideas」より\n瞬間的にアイデアが湧くニュアンス"},
+{word:"refuse to take responsibility",jp:"責任を取ることを拒む",bctx:"「doesn't take responsibility」より\n無責任さがより強く伝わる😱"},
+{word:"interpersonal relationships",jp:"対人関係",bctx:"「a relationship」ではなく\n「interpersonal」でフォーマルな表現に🙆‍♀️"},
+{word:"be considerate of others",jp:"他者に配慮する",bctx:"「be thoughtful」より\nリーダーシップの文脈にマッチ❤️‍🔥"},
+{word:"And one more thing!!",jp:"そして、もう一つ大事なことが！",bctx:"「Furthermore」よりワクワクしたトーン\nプレゼンの途中で使える口語表現🤩"},
+],
+phrases:[
+{en:"I couldn't think of anything right away.",jp:"すぐには何も思い浮かびませんでした。",usage:"「right away」を最後に置くことで「即座には思いつかなかった」という時間的なニュアンスが強調される。"},
+{en:"I don't like leaders who refuse to take responsibility.",jp:"責任を取ることを拒むリーダーが好きではありません。",usage:"「refuse to」は単に「しない」ではなく「断固として拒む」というニュアンス。より強い否定の意志を表す。"},
+{en:"It's important for leaders to be considerate of others.",jp:"リーダーが他者に配慮することが重要です。",usage:"「for leaders」を補うことで「誰が」の主体が明確になる。「considerate of others」は相手の状況を察して配慮するという意味。"},
+{en:"And one more thing!!",jp:"そして、もう一つ大事なことが！！",usage:"「Furthermore」はフォーマルな発表向け。「And one more thing!!」はワクワク感・テンションを込めて言う時に最適な口語表現。"},
+],
+correction:{
+grammar:[
+{after:"...think of anything right away.",before:"...come up with any ideas.",explain:"<em>come up with</em> は「（素晴らしいアイデアを）編み出す」という念がこもったニュアンス。一方 <em>think of anything</em> は「（パッと）何かを思いつく」というカジュアルで瞬間的なニュアンス。「すぐには誰も思い浮かばなかった」という状況にはこちらがしっくりきます🌞",comment:"Ayumi-sanの元のスクリプト come up with any ideas は文法的にも完璧で、めちゃくちゃ使える表現！なので全然間違っていません。あえて think of anything right away に変えた理由は、「究極のリーダーって誰？」と聞かれて「うーん、すぐには思い浮かばないなぁ」という、より自然なカジュアルな独り言のトーンが出るからです🌞"},
+{after:"...don't like leaders who...",before:"...don't like a leader who...",explain:"「〜なリーダー全般」というカテゴリーについて話すときは、複数形にするのが英語的ルールとなります🙆‍♀️"},
+{after:"If a leader behaves...",before:"If a leader behave...",explain:"主語が <em>a leader</em>（一人）なので、動詞に <em>s</em> を追加💪🌟"},
+{after:"...for leaders to control...",before:"...to control their emotion...",explain:"<em>for leaders</em> を補うことで、「誰が」コントロールすべきなのかという主体がはっきりし、誤解のないクリスタルクリアな内容に💎"},
+],
+vocab:[
+{after:"refuse to take responsibility",before:"doesn't take responsibility",explain:"単に「取らない」ではなく、<em>refuse to</em>（〜するのを拒む）を使うことで、リーダーとしての無責任さがより強く伝わります😱"},
+{after:"interpersonal relationships",before:"a relationship",explain:"単なる関係（relationship）ではなく、<em>interpersonal</em>（対人の）という言葉を添えると、フォーマルなシーンを描写するのにGood🙆‍♀️"},
+{after:"be considerate of others",before:"be thoughtful",explain:"<em>considerate</em> は、相手の状況を察して配慮するというニュアンスが強く、リーダーシップの文脈にめちゃくちゃマッチする単語です❤️‍🔥"},
+{after:"And one more thing!!",before:"Furthermore!!",explain:"<em>Furthermore</em> はプレゼンや論文発表のようなフォーマルシーンにカチッとはまります🤓「もう一つ大事なことが！」というワクワクモードには <em>And one more thing!!</em> でテンション高く言っちゃってOK🙌🤩"},
+]}
+},
+
+"Week 9":{
+speech:"I'd say, I don't think there is much of a difference in how children and adults learn, because I believe that the core of learning is all about how curious you are about something. For example, when I was a kid, I was really into basketball. I still remember practicing hard back then because I had a goal to play like my favorite players. As an adult, I've been enjoying learning for my work, and I'm also studying English with my fantastic teammates at AGEL English now. That's why I guess one of the advantages for adults is that you can choose to invest in your own growth, while children don't always have that choice. I feel children can be easily influenced by their environment. When it comes to disadvantages, to be honest, I couldn't come up with any that really felt right. All in all, at any age, I guess it just comes down to whether you do it or not.",
+instant:[
+{jp:"子供と大人の学び方に大きな違いはないと思います。",en:"I'd say, I don't think there is much of a difference in how children and adults learn.",pt:"「I'd say」=個人的には。断定を柔らかくする口語表現。「much of a difference」=それほど大きな違いはない。",corrG:[0]},
+{jp:"学びの核心は、何かに対してどれだけ好奇心があるかということです。",en:"The core of learning is all about how curious you are about something.",pt:"「all about ~」は「〜に全てがかかっている」。強調に便利な表現。「is」より「is all about」の方が力強い。",corrG:[1],corrV:[0]},
+{jp:"例えば、子供の頃、私はバスケットボールにとても夢中でした。",en:"For example, when I was a kid, I was really into basketball.",pt:"「For example」=例えば。具体例を挙げる定番フレーズ。「be into ~」=「〜に夢中」。"},
+{jp:"当時、お気に入りの選手のようにプレーするという目標があったので、一生懸命練習していたことを今でも覚えています。",en:"I still remember practicing hard back then because I had a goal to play like my favorite players.",pt:"「back then」=あの頃。「at that time」より思い出を語る温かい響き。「remember -ing」で動名詞を使う。",corrG:[2],corrV:[1]},
+{jp:"大人として、仕事のために学ぶことを楽しんでいますし、今はAGEL Englishの素晴らしいチームメートと英語を勉強しています。",en:"As an adult, I've been enjoying learning for my work, and I'm also studying English with my fantastic teammates at AGEL English now.",pt:"「I've been enjoying learning」現在完了進行形で継続を表現。「enjoying to learn」ではなく「enjoying learning」。",corrG:[2]},
+{jp:"だからこそ、大人の利点の一つは自分の成長に投資することを選べることで、子供は必ずしもその選択肢があるわけではないと思います。",en:"That's why I guess one of the advantages for adults is that you can choose to invest in your own growth, while children don't always have that choice.",pt:"「That's why I guess」=だからこそ〜だと思います。「while children don't always have that choice」で対比を追加。",corrG:[3],corrV:[2]},
+{jp:"子供は環境に影響を受けやすいと感じます。",en:"I feel children can be easily influenced by their environment.",pt:"「be influenced by ~」受動態。「be affected under」ではなく「influenced by」が自然。",corrG:[4]},
+{jp:"デメリットについて言えば、正直、本当にしっくりくるものが思い浮かびませんでした。",en:"When it comes to disadvantages, to be honest, I couldn't come up with any that really felt right.",pt:"「When it comes to」=〜について言えば。「any that really felt right」=しっくりくるもの。",corrV:[3,4]},
+{jp:"結局のところ、どの年齢でも、やるかやらないかに尽きると思います。",en:"All in all, at any age, I guess it just comes down to whether you do it or not.",pt:"「come down to ~」=〜に尽きる・帰着する。スピーチの結論に最適な表現。"},
+],
+vocab:[
+{word:"much of a difference",jp:"それほど大きな違い",bctx:"「not much of a difference」で\n「大きな差はない」を自然に表現"},
+{word:"is all about",jp:"まさに〜がすべてだ",bctx:"単なる「is」より\n「〜が肝心だ」という強い確信を表現🤩"},
+{word:"back then",jp:"あの頃・その当時",bctx:"「at that time」より\n思い出を語る温かい響き💓"},
+{word:"don't always have that choice",jp:"常にその選択肢を持っているわけではない",bctx:"「can not do like that」ではなく\n選択肢の有無で表現するとより正確"},
+{word:"When it comes to ~",jp:"〜について言えば・〜に関しては",bctx:"「For the disadvantages」より\n話題転換の定番フレーズ"},
+{word:"any that really felt right",jp:"しっくりくるもの",bctx:"単なる「anything」より\n「葛藤しながら考えた」ニュアンスが出る"},
+{word:"come down to",jp:"〜に尽きる・帰着する",bctx:"「it just comes down to whether you do it or not」\n結論を述べる時の強力な表現"},
+],
+phrases:[
+{en:"I'd say, I don't think...",jp:"〜とは思わないと言えますね...",usage:"「I'd say」を冒頭に付けることで断定を和らげ、「個人的な意見ですが」というニュアンスが出ます。スピーチやディベートで自然に使えます。"},
+{en:"The core of ~ is all about...",jp:"〜の核心は...に全てかかっている",usage:"「the core of」で本質を指し「all about」で強調します。自分の考えの根拠を説明するときに効果的な表現です。"},
+{en:"I was really into ~",jp:"〜にとても夢中だった",usage:"「be into ~」は日常会話で広く使われる口語表現。「really」を加えることで熱意が伝わります。"},
+{en:"When it comes to ~",jp:"〜について言えば・〜に関しては",usage:"話題を新しい側面に転換する定番フレーズ。「When it comes to disadvantages...」のようにスピーチの構成を整理するのに便利。"},
+{en:"All in all, it just comes down to...",jp:"総じて言えば、結局〜に尽きます",usage:"スピーチのまとめに最適なコンボ表現。「All in all」で全体を振り返り「comes down to」でシンプルな結論を示します。"},
+],
+correction:{
+grammar:[
+{after:"is much of a difference",before:"is a big differences",explain:"Difference を「違い」という抽象的な概念で使う場合、<em>is much of a difference</em> とすると「それほど大きな違いはない」というネイティブらしい自然な否定の強調になります🙆‍♀️"},
+{after:"how curious you are about",before:"how curious you have to",explain:"「どれくらい好奇心を持っているか」は、<em>how curious</em> の後に <em>you are</em> を続けると花丸💯 <em>about</em> を添えることで「〜に対して」という対象も明確になります👌"},
+{after:"enjoying learning",before:"enjoying to learn",explain:"<em>Enjoy</em> の後ろには to不定詞 ではなく、必ず <em>〜ing（動名詞）</em> が来る、で覚えてね✊"},
+{after:"invest in your own growth",before:"invest for your achievement",explain:"「〜に投資する」は <em>invest in</em> がセット⭕️ <em>growth</em>（成長）という言葉は大人の学びによく使います🌟"},
+{after:"can be influenced by",before:"could be affected under",explain:"環境に「左右される（影響を受ける）」は <em>be influenced by</em> が自然🌞 <em>under</em> よりも <em>by</em> を使うことで、直接的な原因を指すことができます☝️"},
+],
+vocab:[
+{after:"is all about",before:"is",explain:"単に <em>is</em> と言うよりも、「まさに〜がすべてだ」「〜が肝心だ」という強い確信を表現できる、口語でとても便利なフレーズです🤩"},
+{after:"back then",before:"at that time",explain:"<em>At that time</em> は少し硬い報告のような響きですが、<em>back then</em> は「あの頃はね〜」と思い出を語るような温かい響きになります💓"},
+{after:"don't always have that choice",before:"can not do like that",explain:"元の表現の場合「子供はそれができない」と能力を否定するイメージ。「そういう選択肢を常に持っているわけではない」というニュアンスにすると、より正確に伝わります☺️",comment:"子供が「できない」のではなく「環境によって選択肢がない場合もある」というニュアンスにすることで、Ayumi-sanが伝えたかった「大人と子供の違い」がより正確に、かつ優しい表現で伝わります✨"},
+{after:"When it comes to...",before:"For the disadvantages",explain:"「〜のこととなると」「〜に関しては」という話題転換の定番フレーズ。文頭に置くと、次に何の話をするのかが聞き手に伝わりやすくなってGood！"},
+{after:"any that really felt right",before:"anything",explain:"単に「何も思いつかない」ではなく、「（いくつか考えたけど）しっくりくるものがなかった」という、葛藤もより正確に伝えられるような表現にしました💪"},
+]}
+}
+
+};
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let cw = "Week 9";
+let iIdx=0, vIdx=0, phIdx=0;
+let vKnow=0, vUnk=0;
+let rq=[], inRev=false, rqIdx=0;
+let checked=false;
+let corrTab='grammar';
+let lTab='grammar';
+
+const wd = () => WEEKS[cw];
+
+// ═══════════════════════════════════════════════════════════
+// WEEK CHIPS
+// ═══════════════════════════════════════════════════════════
+function buildChips(){
+  const el=document.getElementById('wchips');
+  el.innerHTML='';
+  Object.keys(WEEKS).forEach(w=>{
+    const b=document.createElement('button');
+    b.className='wchip'+(w===cw?' active':'');
+    b.textContent=w;
+    b.onclick=()=>selWeek(w);
+    el.appendChild(b);
+  });
+}
+function selWeek(w){
+  cw=w; iIdx=0; vIdx=0; phIdx=0; vKnow=0; vUnk=0;
+  rq=[]; inRev=false; rqIdx=0; checked=false;
+  document.getElementById('hsub').textContent=w+' — AGEL English';
+  buildChips();
+  const a=document.querySelector('.panel.active');
+  if(a) doRender(a.id.replace('panel-',''));
+}
+
+// ═══════════════════════════════════════════════════════════
+// TAB
+// ═══════════════════════════════════════════════════════════
+function sw(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  doRender(name);
+}
+function doRender(n){
+  if(n==='instant') rI();
+  else if(n==='vocab') rV();
+  else if(n==='phrases') rP();
+  else if(n==='correction') rC();
+}
+
+// ═══════════════════════════════════════════════════════════
+// 瞬間英作文
+// ═══════════════════════════════════════════════════════════
+function card(){
+  if(inRev && rq.length>0) return rq[rqIdx%rq.length];
+  return wd().instant[iIdx];
+}
+function rI(){
+  const d=card(); checked=false;
+  document.getElementById('ijp').textContent=d.jp;
+  document.getElementById('ians').value='';
+  document.getElementById('imodel').classList.remove('show');
+  document.getElementById('iok').style.display='none';
+  document.getElementById('ing').style.display='none';
+  document.getElementById('iach').style.display='none';
+  document.getElementById('irtag').style.display=inRev?'inline-block':'none';
+  document.getElementById('icorr').classList.remove('show');
+  const tot=inRev?rq.length:wd().instant.length;
+  const idx=inRev?rqIdx:iIdx;
+  document.getElementById('ibar').style.width=((idx+1)/tot*100)+'%';
+  document.getElementById('ictr').textContent=(idx+1)+' / '+tot+(inRev?' (復習)':'');
+  updateBanner();
+}
+function updateBanner(){
+  const b=document.getElementById('rban');
+  if(!inRev && rq.length>0){
+    b.classList.add('show');
+    document.getElementById('rcnt').textContent=rq.length;
+  } else {
+    b.classList.remove('show');
+    document.getElementById('rqlist').style.display='none';
+  }
+}
+function toggleRqList(){
+  const el=document.getElementById('rqlist');
+  if(el.style.display==='none'){
+    el.style.display='block';
+    const wrap=document.getElementById('rqitems');
+    wrap.innerHTML='';
+    rq.forEach(function(d,i){
+      const row=document.createElement('div');
+      row.style.cssText='font-size:12px;padding:5px 0;border-bottom:0.5px solid var(--a200);color:var(--a900);';
+      row.textContent=(i+1)+'. '+d.jp;
+      wrap.appendChild(row);
+    });
+  } else {
+    el.style.display='none';
+  }
+}
+function checkI(){
+  const d=card();
+  const ua=document.getElementById('ians').value.trim().toLowerCase();
+  const kws=d.en.toLowerCase().split(' ').filter(w=>w.length>4);
+  const hits=kws.filter(k=>ua.includes(k.replace(/[.,!?'"]/g,''))).length;
+  if(hits>=Math.floor(kws.length*0.55)){
+    document.getElementById('iok').style.display='block';
+    document.getElementById('ing').style.display='none';
+  }else{
+    document.getElementById('ing').style.display='block';
+    document.getElementById('iok').style.display='none';
+  }
+  checked=true;
+  document.getElementById('iach').style.display='block';
+  showCorrInline();
+}
+function showModel(){
+  const d=card();
+  document.getElementById('imodel-en').textContent=d.en;
+  document.getElementById('imodel-pt').textContent=d.pt;
+  document.getElementById('imodel').classList.add('show');
+  if(!checked){checked=true;document.getElementById('iach').style.display='block';showCorrInline();}
+}
+function showCorrInline(){
+  const c=wd().correction;
+  const el=document.getElementById('icorr');
+  const d=card();
+  if(!c||(!d.corrG&&!d.corrV)){el.classList.remove('show');return;}
+  const filteredG=d.corrG?d.corrG.map(i=>c.grammar[i]).filter(Boolean):[];
+  const filteredV=d.corrV?d.corrV.map(i=>c.vocab[i]).filter(Boolean):[];
+  if(filteredG.length===0&&filteredV.length===0){el.classList.remove('show');return;}
+  el.classList.add('show');
+  const tabsEl=document.getElementById('ictabs');
+  tabsEl.innerHTML='';
+  corrTab=filteredG.length>0?'grammar':'vocab';
+  if(filteredG.length>0){
+    const b=document.createElement('button');
+    b.className='ctab'+(corrTab==='grammar'?' active':'');
+    b.textContent='💫 文法';
+    b.onclick=()=>{corrTab='grammar';renderInline(filteredG,filteredV);syncInlineTabs(tabsEl);};
+    tabsEl.appendChild(b);
+  }
+  if(filteredV.length>0){
+    const b=document.createElement('button');
+    b.className='ctab'+(corrTab==='vocab'?' active':'');
+    b.textContent='🔄 言い換え';
+    b.onclick=()=>{corrTab='vocab';renderInline(filteredG,filteredV);syncInlineTabs(tabsEl);};
+    tabsEl.appendChild(b);
+  }
+  renderInline(filteredG,filteredV);
+}
+function syncInlineTabs(tabsEl){
+  const btns=tabsEl.querySelectorAll('.ctab');
+  if(btns.length===2){btns[0].className='ctab'+(corrTab==='grammar'?' active':'');btns[1].className='ctab'+(corrTab==='vocab'?' active':'');}
+  else if(btns.length===1){btns[0].className='ctab active';}
+  document.querySelectorAll('.csec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('icsec-'+corrTab).classList.add('active');
+}
+function renderInline(filteredG,filteredV){
+  document.querySelectorAll('.csec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('icsec-'+corrTab).classList.add('active');
+  renderCorrBlock('icgrammar',filteredG,false);
+  renderCorrBlock('icvocab',filteredV,true);
+}
+function skipI(){
+  if(inRev){rqIdx++;if(rqIdx>=rq.length){inRev=false;rqIdx=0;rq=[];iIdx=0;}}
+  else{iIdx=(iIdx+1)%wd().instant.length;}
+  rI();
+}
+function addReview(){
+  const d=card();
+  if(!rq.find(x=>x.jp===d.jp)) rq.push(d);
+  nextI();
+}
+function nextI(){
+  if(inRev){rqIdx++;if(rqIdx>=rq.length){inRev=false;rqIdx=0;rq=[];iIdx=0;}}
+  else{iIdx++;if(iIdx>=wd().instant.length){if(rq.length>0){inRev=true;rqIdx=0;}else iIdx=0;}}
+  rI();
+}
+function prevI(){
+  if(inRev){rqIdx--;if(rqIdx<0)rqIdx=rq.length-1;}
+  else{iIdx--;if(iIdx<0)iIdx=wd().instant.length-1;}
+  rI();
+  // 前の問題は答えなし状態で表示（入力欄と答えはリセット）
+}
+
+// ═══════════════════════════════════════════════════════════
+// 単語カード
+// ═══════════════════════════════════════════════════════════
+function rV(){
+  const data=wd().vocab;
+  if(vIdx>=data.length) vIdx=0;
+  const d=data[vIdx];
+  document.getElementById('fcard').classList.remove('flipped');
+  document.getElementById('vjp').textContent=d.jp;
+  document.getElementById('vbw').textContent=d.word;
+  document.getElementById('vbc').textContent=d.bctx;
+  document.getElementById('vknow').textContent=vKnow;
+  document.getElementById('vunk').textContent=vUnk;
+  document.getElementById('vrem').textContent=data.length-vIdx;
+}
+function flipCard(){document.getElementById('fcard').classList.toggle('flipped');}
+function vdo(r){
+  if(r==='know') vKnow++;
+  else if(r==='unk') vUnk++;
+  vIdx=(vIdx+1)%wd().vocab.length;
+  rV();
+}
+
+// ═══════════════════════════════════════════════════════════
+// フレーズ
+// ═══════════════════════════════════════════════════════════
+function rP(){
+  const data=wd().phrases;
+  if(phIdx>=data.length) phIdx=0;
+  const d=data[phIdx];
+  document.getElementById('phen').textContent=d.en;
+  document.getElementById('phjp').textContent=d.jp;
+  document.getElementById('phuse').textContent=d.usage;
+  document.getElementById('phctr').textContent=(phIdx+1)+' / '+data.length;
+}
+function nextPh(){phIdx=(phIdx+1)%wd().phrases.length;rP();}
+
+// ═══════════════════════════════════════════════════════════
+// 添削タブ（独立表示）
+// ═══════════════════════════════════════════════════════════
+function rC(){
+  const w=wd();
+  document.getElementById('cslbl').textContent=cw+' スピーチ全文';
+  document.getElementById('cspeech').textContent=w.speech;
+  const tabsEl=document.getElementById('ltabs');
+  if(!w.correction){
+    tabsEl.innerHTML='<div style="font-size:12px;color:var(--muted);padding:6px 0">このWeekの添削データはまだありません。</div>';
+    document.getElementById('lgrammar').innerHTML='';
+    document.getElementById('lvocab').innerHTML='';
+    return;
+  }
+  tabsEl.innerHTML='';
+  ['grammar','vocab'].forEach(t=>{
+    const b=document.createElement('button');
+    b.className='ltab'+(lTab===t?' active':'');
+    b.textContent=t==='grammar'?'💫 文法・表現':'🔄 言い換え';
+    b.onclick=()=>{lTab=t;rC();};
+    tabsEl.appendChild(b);
+  });
+  document.querySelectorAll('.lsec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('lsec-'+lTab).classList.add('active');
+  renderCorrBlock('lgrammar',w.correction.grammar,false);
+  renderCorrBlock('lvocab',w.correction.vocab,true);
+}
+
+// 添削アイテム描画（共通）
+function renderCorrBlock(containerId, items, isVocab){
+  const wrap=document.getElementById(containerId);
+  wrap.innerHTML='';
+  items.forEach((item,i)=>{
+    const el=document.createElement('div');
+    el.className='citem'+(isVocab?' voc':'');
+    const numClass='cnum'+(isVocab?' voc':'');
+    const numLabel=isVocab?'言い換え '+(i+1):'ポイント '+(i+1);
+    const commentHtml=item.comment?`<div class="ccomment">${item.comment}</div>`:'';
+    el.innerHTML=`
+      <div class="${numClass}">${numLabel}</div>
+      <div class="cafter">${item.after}</div>
+      <div class="cbwrap"><span class="cblbl">Before</span><span class="cbarr">▶</span><span class="cbefore">${item.before}</span></div>
+      <div class="cexpl ${isVocab?'ve':''}">${item.explain}</div>${commentHtml}`;
+    wrap.appendChild(el);
+  });
+}
+
+// 答え合わせ時インライン添削タブ
+function buildCorrTabs(prefix, activeTab){
+  const el=document.getElementById(prefix+"tabs");
+  el.innerHTML="";
+  ["grammar","vocab"].forEach(function(t){
+    const b=document.createElement("button");
+    b.className="ctab"+(activeTab===t?" active":"");
+    b.textContent=t==="grammar"?"💫 文法":"🔄 言い換え";
+    b.onclick=function(){corrTab=t;buildCorrTabs(prefix,t);buildCorrItems(prefix,t);};
+    el.appendChild(b);
+  });
+}
+function buildCorrItems(prefix, tab){
+  const c=wd().correction;
+  if(!c) return;
+  document.querySelectorAll(".csec").forEach(function(s){s.classList.remove("active");});
+  document.getElementById(prefix+"sec-"+tab).classList.add("active");
+  const items=tab==="grammar"?c.grammar:c.vocab;
+  const isVoc=tab==="vocab";
+  renderCorrBlock(prefix+(tab==="grammar"?"grammar":"vocab"), items, isVoc);
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+buildChips();
+rI(); rV(); rP(); rC();
+</script>
+</body>
+</html>
